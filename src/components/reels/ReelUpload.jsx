@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { FiUpload, FiX } from 'react-icons/fi';
+import { PiUploadSimple, PiX } from 'react-icons/pi';
 import { toast } from 'react-toastify';
 import { createReel } from '../../api/reels';
 
@@ -81,7 +81,7 @@ const ReelUpload = ({ open, onClose, onCreated }) => {
         <div className="flex items-center justify-between border-b border-base-300 px-5 py-3">
           <h2 id="reel-upload-title" className="font-semibold">Yangi reel</h2>
           <button type="button" onClick={close} disabled={loading} aria-label="Yopish" className="btn btn-ghost btn-circle btn-sm">
-            <FiX size={18} />
+            <PiX size={18} />
           </button>
         </div>
 
@@ -97,13 +97,13 @@ const ReelUpload = ({ open, onClose, onCreated }) => {
               onClick={() => inputRef.current?.click()}
               className="flex w-full flex-col items-center gap-3 rounded-xl border-2 border-dashed border-base-300 px-4 py-12 text-center hover:bg-base-200"
             >
-              <FiUpload size={28} className="text-primary" />
+              <PiUploadSimple size={28} className="text-accent" />
               <span className="font-semibold">Video tanlang</span>
               <span className="text-xs text-base-content/60">mp4, webm, mov · 15 MB · 60 soniyagacha</span>
             </button>
           )}
           {video && (
-            <button type="button" disabled={loading} onClick={() => inputRef.current?.click()} className="btn btn-ghost btn-xs text-primary">
+            <button type="button" disabled={loading} onClick={() => inputRef.current?.click()} className="btn btn-ghost btn-xs text-accent">
               Boshqa video
             </button>
           )}

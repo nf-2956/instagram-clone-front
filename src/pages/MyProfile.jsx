@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import AccountAvatar from '../components/AccountAvatar';
-import FollowLists from '../components/FollowLists';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import { PiPencilSimple, PiSignOut, PiX } from 'react-icons/pi';
+import EditProfileModal from '../components/EditProfileModal';
+import ProfileHeader from '../components/ProfileHeader';
 import ProfileMedia from '../components/ProfileMedia';
 import ProfileNote from '../components/ProfileNote';
 import StoryArchive from '../components/StoryArchive';
@@ -10,18 +13,26 @@ import { api, imageUrl } from '../api/client';
 import { logout, updateUser } from '../store/authSlice';
 import './account.css';
 
-export default function Profile() {
+export const ProfileSkeleton = () => (
+  <div className="flex items-center gap-6" aria-busy="true" aria-label="Profil yuklanmoqda">
+    <div className="skeleton h-28 w-28 shrink-0 rounded-full" />
+    <div className="flex-1 space-y-3">
+      <div className="skeleton h-7 w-48" />
+      <div className="skeleton h-5 w-64" />
+      <div className="skeleton h-9 w-40 rounded-full" />
+    </div>
+  </div>
+);
+
+export default function MyProfile() {
   const user = useSelector((state) => state.auth.user);
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const photo = useRef(null);
   const [data, setData] = useState(null);
   const [loadError, setLoadError] = useState('');
   const [reload, setReload] = useState(0);
   const [editing, setEditing] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [feedback, setFeedback] = useState(null);
-  const profile = { ...data?.profile, ...user };
-  const displayName = user.fullName || user.username;
 
   useEffect(() => {
     let ignore = false;
@@ -35,83 +46,70 @@ export default function Profile() {
     return () => { ignore = true; };
   }, [user.username, reload]);
 
-  async function save(event) {
-    event.preventDefault();
-    const fields = new FormData(event.currentTarget);
-    if (!fields.get('avatar')?.size) fields.delete('avatar');
-    setSaving(true);
-    setFeedback(null);
-    try {
-      const { user } = await api.patch('/user/me', fields);
-      dispatch(updateUser(user));
-      setFeedback({ text: 'Profil saqlandi.' });
-    } catch (error) {
-      setFeedback({ text: error.message, failed: true });
-    } finally {
-      setSaving(false);
-    }
-  }
+  const profile = { ...data?.profile, ...user };
 
   function saveNote(updatedUser) {
     dispatch(updateUser(updatedUser));
-    setData((current) => current && {
-      ...current,
-      profile: { ...current.profile, note: updatedUser.note },
-    });
+    setData((current) => current && { ...current, profile: { ...current.profile, note: updatedUser.note } });
   }
 
+  const signOut = () => {
+    dispatch(logout());
+    toast.info('Sessiya tugatildi');
+    navigate('/login', { replace: true });
+  };
+
   return (
-    <section className="account-page dashboard-profile" aria-labelledby="profile-title">
-      <div className="dashboard-user">
-        <div className="profile-avatar-area">
-          <ProfileNote note={data ? data.profile.note : user.note} onSaved={saveNote} />
-          {user.avatar ? (
-            <button type="button" className="profile-photo-button" aria-label="Profil rasmini kattalashtirish"
-              onClick={() => photo.current.showModal()}><AccountAvatar user={user} /></button>
-          ) : <AccountAvatar user={user} />}
-        </div>
-        <div>
-          <h1 id="profile-title">{displayName}</h1>
-          <p>@{user.username}</p>
-        </div>
-      </div>
-      {user.bio && <p className="profile-bio">{user.bio}</p>}
-      <FollowLists profile={profile} />
-      {loadError && <p className="error" role="alert">{loadError}{' '}
-        <button type="button" className="btn btn-xs" onClick={() => setReload((value) => value + 1)}>Qayta urinish</button>
-      </p>}
-      <div className="profile-tools">
-        <button type="button" className="btn btn-sm btn-outline" aria-expanded={editing} aria-controls="edit-profile"
-          onClick={() => { setFeedback(null); setEditing(!editing); }}>Profilni tahrirlash</button>
-        <StoryArchive />
-      </div>
+    <section className="account-page" aria-label="Mening profilim">
+      {!data && !loadError ? (
+        <ProfileSkeleton />
+      ) : (
+        <ProfileHeader
+          profile={profile}
+          note={<ProfileNote note={data ? data.profile.note : user.note} onSaved={saveNote} />}
+          onAvatarClick={user.avatar ? () => photo.current.showModal() : undefined}
+          onCountsChange={() => setReload((value) => value + 1)}
+          actions={
+            <>
+              <button type="button" className="btn btn-primary btn-sm gap-2" onClick={() => setEditing(true)}>
+                <PiPencilSimple size={16} /> Profilni tahrirlash
+              </button>
+              <StoryArchive />
+              <button type="button" className="btn btn-ghost btn-sm gap-2 border border-base-300 md:hidden" onClick={signOut}>
+                <PiSignOut size={16} /> Chiqish
+              </button>
+            </>
+          }
+        />
+      )}
+
+      {loadError && (
+        <p className="mt-4 rounded-2xl bg-error/10 p-4 text-sm text-error" role="alert">
+          {loadError}{' '}
+          <button type="button" className="btn btn-ghost btn-xs" onClick={() => setReload((value) => value + 1)}>Qayta urinish</button>
+        </p>
+      )}
+
       {user.avatar && (
-        <dialog ref={photo} aria-labelledby="profile-photo-title">
-          <div className="profile-photo-header">
-            <h2 id="profile-photo-title">Profil rasmi</h2>
-            <form method="dialog"><button type="submit">Yopish</button></form>
+        <dialog ref={photo} className="modal" aria-label="Profil rasmi" onClick={(event) => { if (event.target === photo.current) photo.current.close(); }}>
+          <div className="relative">
+            <img src={imageUrl(user.avatar)} alt={`${user.username} profil rasmi`} className="max-h-[80dvh] max-w-[90vw] rounded-3xl object-contain" />
+            <form method="dialog" className="absolute right-3 top-3">
+              <button type="submit" aria-label="Yopish" className="btn btn-circle btn-sm"><PiX size={18} /></button>
+            </form>
           </div>
-          <img src={imageUrl(user.avatar)} alt={`${displayName} profil rasmi`} />
         </dialog>
       )}
-      {editing && (
-        <form id="edit-profile" className="profile-form" onSubmit={save}>
-          <label>Username<input name="username" defaultValue={user.username} required minLength={3} maxLength={30}
-            pattern="[A-Za-z0-9._]{3,30}" disabled={saving} /></label>
-          <label htmlFor="profile-bio-input">Bio</label>
-          <textarea id="profile-bio-input" name="bio" rows={3} maxLength={150} defaultValue={user.bio} disabled={saving} />
-          <label>Profil rasmi qo‘yish<input type="file" name="avatar" accept="image/*" disabled={saving} /></label>
-          <button disabled={saving}>{saving ? 'Saqlanmoqda…' : 'Profilni saqlash'}</button>
-        </form>
-      )}
-      {feedback && <p className={feedback.failed ? 'error' : 'profile-status'} role={feedback.failed ? 'alert' : 'status'}>
-        {feedback.text}
-      </p>}
-      <button className="btn btn-sm btn-ghost md:hidden" type="button" disabled={saving}
-        onClick={() => dispatch(logout())}>Hisobdan chiqish</button>
-      {!data && !loadError && <p role="status" className="mt-5">Postlar yuklanmoqda…</p>}
+
       <StoryHighlights />
       {data && <ProfileMedia posts={data.posts} username={user.username} />}
+
+      <EditProfileModal
+        user={user}
+        open={editing}
+        onClose={() => setEditing(false)}
+        onSaved={() => setReload((value) => value + 1)}
+      />
     </section>
   );
 }

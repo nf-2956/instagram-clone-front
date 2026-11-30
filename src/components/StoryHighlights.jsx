@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { FiPlus } from 'react-icons/fi';
+import { PiPlus } from 'react-icons/pi';
 import { api } from '../api/client';
 import ArchivedStoryImage from './ArchivedStoryImage';
 
@@ -92,7 +92,7 @@ export default function StoryHighlights({ username }) {
 
   return (
     <section className="profile-highlights" aria-labelledby="highlights-title">
-      <h2 id="highlights-title" lang="ru">Актуальное</h2>
+      <h2 id="highlights-title">Highlight'lar</h2>
       <ul className="highlight-list">
         {highlights.map((highlight) => (
           <li key={highlight._id}>
@@ -105,9 +105,9 @@ export default function StoryHighlights({ username }) {
           </li>
         ))}
         {!readOnly && <li>
-          <button type="button" className="highlight-button" onClick={add} lang="ru">
-            <span className="highlight-circle"><FiPlus aria-hidden="true" /></span>
-            <span className="highlight-label">Добавить</span>
+          <button type="button" className="highlight-button" onClick={add}>
+            <span className="highlight-circle"><PiPlus aria-hidden="true" /></span>
+            <span className="highlight-label">Yangi</span>
           </button>
         </li>}
       </ul>
@@ -115,7 +115,7 @@ export default function StoryHighlights({ username }) {
       <dialog ref={dialog} aria-labelledby="highlight-dialog-title"
         onCancel={(event) => { if (saving) event.preventDefault(); }}>
         <div className="profile-photo-header">
-          <h2 id="highlight-dialog-title">{mode === 'add' ? 'Yangi Highlight' : view?.name}</h2>
+          <h2 id="highlight-dialog-title">{mode === 'add' ? 'Yangi highlight' : view?.name}</h2>
           <form method="dialog"><button type="submit" disabled={saving}>Yopish</button></form>
         </div>
         {error && <p className="error" role="alert">{error}</p>}

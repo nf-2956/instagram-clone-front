@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FiCheckCircle, FiHeart, FiRepeat, FiVolume2, FiVolumeX } from 'react-icons/fi';
+import { PiCheckCircleFill, PiHeartFill, PiPlayFill, PiRepeatBold, PiSpeakerHigh, PiSpeakerSlash, PiTrash } from 'react-icons/pi';
+import { useSelector } from 'react-redux';
+import { api } from '../../api/client';
+import ShareSheet from '../ShareSheet';
 import { toast } from 'react-toastify';
 import {
   addComment,
+  deleteReel,
   getComments,
   toggleFollow,
   toggleLike,
@@ -35,7 +39,13 @@ const useToggle = (initialActive, initialCount) => {
   return [state, run];
 };
 
-const ReelCard = ({ reel, muted, onToggleMute, onFollowChange }) => {
+const ReelCard = ({ reel, muted, onToggleMute, onFollowChange, onDeleted }) => {
+  const me = useSelector((state) => state.auth.user);
+  const isOwner = String(me?._id) === String(reel.author?._id);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [commentsLoading, setCommentsLoading] = useState(false);
   const [like, runLike] = useToggle(reel.isLiked, reel.likesCount);
   const [save, runSave] = useToggle(reel.isSaved, reel.savesCount);
   const [repost, runRepost] = useToggle(reel.isReposted, reel.repostsCount);
@@ -149,11 +159,39 @@ const ReelCard = ({ reel, muted, onToggleMute, onFollowChange }) => {
     const opening = !showComments;
     setShowComments(opening);
     if (!opening) return;
+    setCommentsLoading(true);
     try {
       const result = await getComments(reel._id);
       setCommentList(result.comments);
     } catch (e) {
       toast.error(e.message);
+    } finally {
+      setCommentsLoading(false);
+    }
+  };
+
+  const removeComment = async (comment) => {
+    if (!window.confirm('Izohni o‘chirmoqchimisiz?')) return;
+    try {
+      await api.delete(`/reels/${reel._id}/comments/${comment._id}`);
+      setCommentList((list) => list.filter((item) => item._id !== comment._id));
+      setCommentsCount((count) => Math.max(0, count - 1));
+    } catch (e) {
+      toast.error(e.message);
+    }
+  };
+
+  const removeReel = async () => {
+    setMenuOpen(false);
+    if (deleting || !window.confirm('Reelni butunlay o‘chirmoqchimisiz? Video, izohlar va like’lar ham o‘chadi.')) return;
+    setDeleting(true);
+    try {
+      await deleteReel(reel._id);
+      toast.success('Reel o‘chirildi');
+      onDeleted?.(reel._id);
+    } catch (e) {
+      toast.error(e.message);
+      setDeleting(false);
     }
   };
 
@@ -194,13 +232,13 @@ const ReelCard = ({ reel, muted, onToggleMute, onFollowChange }) => {
 
         {paused && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <span className="rounded-full bg-black/45 px-4 py-2 text-sm font-semibold text-white">Pauza</span>
+            <span className="grid h-16 w-16 place-items-center rounded-full bg-black/45 text-white backdrop-blur"><PiPlayFill size={28} /></span>
           </div>
         )}
 
         {burstId > 0 && (
           <div key={burstId} aria-hidden="true" className="reel-burst pointer-events-none absolute left-1/2 top-1/2 z-20">
-            <FiHeart size={110} fill="currentColor" className="text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.45)]" />
+            <PiHeartFill size={110} className="text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.45)]" />
           </div>
         )}
       </div>
@@ -211,20 +249,20 @@ const ReelCard = ({ reel, muted, onToggleMute, onFollowChange }) => {
         aria-label={muted ? 'Ovozni yoqish' : "Ovozni o'chirish"}
         className="absolute right-3 top-16 z-20 rounded-full bg-black/45 p-2 text-white transition hover:bg-black/65"
       >
-        {muted ? <FiVolumeX size={18} /> : <FiVolume2 size={18} />}
+        {muted ? <PiSpeakerSlash size={18} /> : <PiSpeakerHigh size={18} />}
       </button>
 
       {(repostFlash || repost.active) && (
         <div
           className={`pointer-events-none absolute left-4 top-16 z-20 flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold backdrop-blur-md transition-all duration-300 ${
             repostFlash
-              ? 'border-success/60 bg-success/25 text-success opacity-100'
+              ? 'border-transparent bg-primary text-primary-content opacity-100'
               : 'border-white/20 bg-black/45 text-white/90 opacity-100'
           }`}
         >
-          <FiRepeat size={13} className={repostFlash ? 'repost-pop' : ''} />
-          <span>{repostFlash ? 'Repost qilindi' : 'Repost qilingan'}</span>
-          <FiCheckCircle size={12} className="text-success" />
+          <PiRepeatBold size={13} className={repostFlash ? 'repost-pop' : ''} />
+          <span>{repostFlash ? 'Profilingizga qo‘shildi' : 'Repost qilingan'}</span>
+          <PiCheckCircleFill size={13} />
         </div>
       )}
 
@@ -240,8 +278,46 @@ const ReelCard = ({ reel, muted, onToggleMute, onFollowChange }) => {
           onToggleRepost={handleRepost}
           onToggleComments={toggleComments}
           commentsOpen={showComments}
+          onShare={() => setShareOpen(true)}
+          onMore={isOwner ? () => setMenuOpen(true) : undefined}
         />
       </div>
+
+      {menuOpen && (
+        <div className="absolute inset-0 z-40 flex items-end bg-black/50" onClick={() => setMenuOpen(false)}>
+          <div className="w-full rounded-t-3xl bg-base-100 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-base-content" onClick={(event) => event.stopPropagation()}>
+            <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-base-300" />
+            <button type="button" onClick={removeReel} className="flex w-full items-center gap-3 rounded-2xl p-3 text-left font-semibold text-error hover:bg-base-200">
+              <PiTrash size={22} /> Reelni o‘chirish
+            </button>
+            <button type="button" onClick={() => setMenuOpen(false)} className="w-full rounded-2xl p-3 text-center font-medium hover:bg-base-200">
+              Bekor qilish
+            </button>
+          </div>
+        </div>
+      )}
+
+      {deleting && (
+        <div className="absolute inset-0 z-50 grid place-items-center bg-black/60">
+          <span className="loading loading-spinner loading-lg text-white" aria-label="O‘chirilmoqda" />
+        </div>
+      )}
+
+      <ShareSheet
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        onStory={() => api.post(`/stories/repost-reel/${reel._id}`)}
+        link={`${window.location.origin}/reels?id=${reel._id}`}
+        preview={
+          <>
+            <video src={`${videoUrl(reel)}#t=0.5`} muted playsInline preload="metadata" className="h-16 w-12 rounded-xl bg-black object-cover" />
+            <span className="min-w-0 text-sm">
+              <span className="block font-semibold">@{reel.author?.username}</span>
+              <span className="block truncate text-base-content/60">{reel.caption || 'Reel'}</span>
+            </span>
+          </>
+        }
+      />
 
       <ReelComments
         open={showComments}
@@ -251,6 +327,9 @@ const ReelCard = ({ reel, muted, onToggleMute, onFollowChange }) => {
         onSubmit={handleCommentSubmit}
         submitting={submitting}
         onClose={() => setShowComments(false)}
+        loading={commentsLoading}
+        canDelete={(comment) => isOwner || String(comment.author?._id) === String(me?._id)}
+        onDelete={removeComment}
       />
     </article>
   );

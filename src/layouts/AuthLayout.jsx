@@ -1,36 +1,37 @@
-import { FiClock, FiHeart, FiImage, FiInstagram, FiSearch } from 'react-icons/fi';
 import { NavLink, Outlet } from 'react-router-dom';
+import { PiCameraBold, PiChatCircleBold, PiClockCountdownBold, PiHeartBold } from 'react-icons/pi';
+import Logo, { LogoMark } from '../components/Logo';
 
 const features = [
-  { icon: FiImage, text: 'Rasm joylang va izohlar oling' },
-  { icon: FiClock, text: "24 soatlik istoriya qo'ying" },
-  { icon: FiHeart, text: 'Like bosing, fikr qoldiring' },
-  { icon: FiSearch, text: "Do'stlaringizni toping" },
+  { icon: PiCameraBold, text: 'Suratlaringizni joylang' },
+  { icon: PiClockCountdownBold, text: '24 soatlik istoriyalar' },
+  { icon: PiHeartBold, text: 'Like va izohlar' },
+  { icon: PiChatCircleBold, text: "Do'stlaringizni toping" },
 ];
 
-// Neutral active tab (like a segmented control) so only the submit button carries the gradient
 const tabClass = ({ isActive }) =>
-  `tab h-10 rounded-lg font-semibold transition-colors ${
+  `grid h-10 place-items-center rounded-full text-sm font-semibold transition-colors ${
     isActive ? 'bg-base-100 text-base-content shadow-sm' : 'text-base-content/60 hover:text-base-content'
   }`;
 
 const AuthLayout = () => (
-  <div className="grid min-h-[100dvh] bg-base-100 text-base-content lg:grid-cols-2">
-    {/* Left: brand panel (desktop only) */}
-    <section className="relative hidden flex-col bg-gradient-to-br from-ig-purple via-ig-red to-ig-orange p-12 text-white lg:flex">
-      <span className="flex items-center gap-2 text-xl font-semibold">
-        <FiInstagram size={26} />
-        Instagram
+  <div className="grid min-h-[100dvh] bg-base-100 text-base-content lg:grid-cols-[1.05fr_1fr]">
+    {/* Left: lime brand panel (desktop only) */}
+    <section className="relative hidden overflow-hidden bg-primary p-12 text-primary-content lg:flex lg:flex-col">
+      <span className="flex items-center gap-3 text-2xl font-bold tracking-tight">
+        <LogoMark size={40} inverted />
+        vibly
       </span>
 
-      <div className="my-auto max-w-md">
-        <h2 className="text-5xl font-bold leading-tight tracking-tight">Do'stlaringiz bilan bog'laning.</h2>
-
-        <ul className="mt-10 flex flex-col gap-5">
+      <div className="relative z-10 my-auto max-w-md">
+        <h2 className="text-5xl font-bold leading-[1.05] tracking-tight xl:text-6xl">
+          Kayfiyatingizni ulashing.
+        </h2>
+        <ul className="mt-10 grid grid-cols-2 gap-3">
           {features.map(({ icon: Icon, text }) => (
-            <li key={text} className="flex items-center gap-4 text-lg font-medium">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/15">
-                <Icon size={20} />
+            <li key={text} className="flex items-center gap-3 rounded-2xl bg-primary-content/10 p-3 text-sm font-medium">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-content text-primary">
+                <Icon size={18} />
               </span>
               {text}
             </li>
@@ -38,33 +39,25 @@ const AuthLayout = () => (
         </ul>
       </div>
 
-      <p className="text-sm text-white/80">Mars IT nF-2956 o'quv loyihasi</p>
+      <p className="relative z-10 text-sm font-medium opacity-70">Mars IT nF-2956 o'quv loyihasi</p>
 
-      {/* Wavy edge: painted in the page background colour, so it follows light / dark theme */}
-      <svg
-        className="absolute inset-y-0 -right-px h-full w-24 text-base-100"
-        viewBox="0 0 100 1000"
-        preserveAspectRatio="none"
+      {/* Oversized wordmark as a typographic backdrop */}
+      <span
         aria-hidden="true"
+        className="pointer-events-none absolute -bottom-16 -right-6 select-none text-[15rem] font-black leading-none tracking-tighter opacity-[0.07]"
       >
-        <path
-          fill="currentColor"
-          d="M100 0 H70 C20 120 95 240 55 380 C15 520 90 640 50 780 C25 870 60 940 75 1000 H100 Z"
-        />
-      </svg>
+        vibly
+      </span>
     </section>
 
     {/* Right: tabs + form */}
     <section className="flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
-        <div className="mb-8 flex items-center gap-2 text-xl font-semibold lg:hidden">
-          <span className="grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br from-ig-purple via-ig-red to-ig-orange text-white">
-            <FiInstagram size={20} />
-          </span>
-          Instagram
+        <div className="mb-10 lg:hidden">
+          <Logo size={36} />
         </div>
 
-        <div role="tablist" className="tabs-boxed tabs mb-8 grid grid-cols-2 p-1">
+        <div role="tablist" className="mb-8 grid grid-cols-2 gap-1 rounded-full bg-base-200 p-1">
           <NavLink to="/login" role="tab" className={tabClass}>
             Kirish
           </NavLink>

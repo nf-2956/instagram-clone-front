@@ -41,7 +41,7 @@ export default function ProfileNote({ note, onSaved }) {
     <>
       <button type="button" className="profile-note-bubble"
         aria-label={visible ? `Zametkani tahrirlash: ${note.text}` : 'Zametka qo‘shish'} onClick={open}>
-        {visible ? <span>{note.text}</span> : <span lang="ru">заметка...</span>}
+        {visible ? <span>{note.text}</span> : <span className="opacity-60">Zametka…</span>}
       </button>
       <dialog ref={dialog} aria-labelledby="profile-note-title"
         onCancel={(event) => { if (saving) event.preventDefault(); }}>

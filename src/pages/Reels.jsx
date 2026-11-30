@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FiFilm, FiRefreshCw, FiUsers } from 'react-icons/fi';
+import { useSearchParams } from 'react-router-dom';
+import { PiArrowClockwise, PiFilmStrip, PiUsersThree } from 'react-icons/pi';
+import { api } from '../api/client';
 import { getReels } from '../api/reels';
 import ReelCard from '../components/reels/ReelCard';
 import ReelsBottomNav from '../components/reels/ReelsBottomNav';
@@ -18,6 +20,8 @@ const Message = ({ icon: Icon, title, text, action }) => (
 );
 
 const Reels = () => {
+  const [searchParams] = useSearchParams();
+  const targetId = searchParams.get('id');
   const [tab, setTab] = useState('reels');
   const [reels, setReels] = useState([]);
   const [page, setPage] = useState(0);
@@ -49,6 +53,21 @@ const Reels = () => {
     load(1);
   }, [load]);
 
+  // /reels?id=... (from a profile, a notification or a copied link): put that reel first
+  useEffect(() => {
+    if (!targetId) return undefined;
+    let ignore = false;
+    api.get(`/reels/${targetId}`)
+      .then(({ reel }) => {
+        if (ignore) return;
+        setTab('reels');
+        setReels((current) => [reel, ...current.filter((item) => item._id !== reel._id)]);
+        requestAnimationFrame(() => scrollRef.current?.scrollTo({ top: 0 }));
+      })
+      .catch(() => {});
+    return () => { ignore = true; };
+  }, [targetId, loading]);
+
   // Load the next page when the user scrolls near the end
   const onScroll = (event) => {
     const el = event.currentTarget;
@@ -74,27 +93,33 @@ const Reels = () => {
   } else if (error && reels.length === 0) {
     content = (
       <Message
-        icon={FiRefreshCw}
+        icon={PiArrowClockwise}
         title="Reels yuklanmadi"
         text={error}
-        action={<button type="button" onClick={() => load(1)} className="btn btn-sm mt-1">Qayta urinish</button>}
+        action={<button type="button" onClick={() => load(1)} className="btn btn-primary btn-sm mt-1">Qayta urinish</button>}
       />
     );
   } else if (visible.length === 0) {
     content = tab === 'friends' ? (
-      <Message icon={FiUsers} title="Do‘stlar reellari yo‘q" text="Kuzatayotgan odamlaringiz reel joylasa, shu yerda ko‘rinadi." />
+      <Message icon={PiUsersThree} title="Do‘stlar reellari yo‘q" text="Kuzatayotgan odamlaringiz reel joylasa, shu yerda ko‘rinadi." />
     ) : (
       <Message
-        icon={FiFilm}
+        icon={PiFilmStrip}
         title="Hali reel yo‘q"
         text="Birinchi reelni siz joylang."
-        action={<button type="button" onClick={() => setUploadOpen(true)} className="btn btn-sm mt-1">Reel joylash</button>}
+        action={<button type="button" onClick={() => setUploadOpen(true)} className="btn btn-primary btn-sm mt-1">Reel joylash</button>}
       />
     );
   } else {
     content = visible.map((reel) => (
       <div key={reel._id} className="flex h-full snap-start snap-always justify-center">
-        <ReelCard reel={reel} muted={muted} onToggleMute={() => setMuted((value) => !value)} onFollowChange={onFollowChange} />
+        <ReelCard
+          reel={reel}
+          muted={muted}
+          onToggleMute={() => setMuted((value) => !value)}
+          onFollowChange={onFollowChange}
+          onDeleted={(id) => setReels((current) => current.filter((item) => item._id !== id))}
+        />
       </div>
     ));
   }

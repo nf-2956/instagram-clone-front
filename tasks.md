@@ -1,4 +1,8 @@
-# nf-2956 - Instagram clone vazifalari
+# nf-2956 - Vibly vazifalari
+
+> 2026-11-30: loyiha **Vibly** nomi bilan qayta dizayn qilindi (lime rang, Outfit shrift, chapda ikonka paneli).
+> Yangi: istoriyaga video (30 s), reel'ni istoriyaga ulash, reel o'chirish, chat (Socket.IO), bildirishnoma belgisi.
+> Ishlashdan oldin `git pull` qiling va README'dagi "Dizayn qoidalari"ni o'qing.
 
 Hozircha faqat **rasm**: rasmli publikatsiya va rasmli istoriya. Video (Reels) keyinroq.
 Backend tayyor — siz faqat **frontend** qilasiz.

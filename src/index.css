@@ -8,6 +8,18 @@ body,
   min-height: 100%;
 }
 
+/* Buttons and one-line inputs are pills (theme --rounded-btn), but multi-line fields
+   must not be: a pill textarea squeezes its text. */
+.textarea {
+  border-radius: 1rem;
+}
+
+/* Tooltips and toasts use the app font */
+.Toastify__toast {
+  font-family: inherit;
+  border-radius: 1rem;
+}
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;

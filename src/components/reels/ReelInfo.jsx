@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { FiMusic } from 'react-icons/fi';
+import { PiMusicNotesSimple } from 'react-icons/pi';
 import { useNavigate } from 'react-router-dom';
-import { imageUrl } from '../../api/client';
+import UserAvatar from '../UserAvatar';
 
 const CAPTION_LIMIT = 90;
 const MARQUEE_LIMIT = 28;
@@ -17,7 +17,7 @@ const ReelInfo = ({ reel, following, followBusy, onToggleFollow }) => {
   const [expanded, setExpanded] = useState(false);
   const navigate = useNavigate();
 
-  const { username, avatar } = reel.author;
+  const { username } = reel.author;
   const caption = reel.caption || '';
   const audio = `${username} · Original audio`;
   const hasMore = caption.length > CAPTION_LIMIT;
@@ -33,7 +33,7 @@ const ReelInfo = ({ reel, following, followBusy, onToggleFollow }) => {
             aria-hidden="true"
             className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border-2 border-white/80 bg-white/20 text-sm font-bold text-white"
           >
-            {avatar ? <img src={imageUrl(avatar)} alt="" className="h-full w-full object-cover" /> : username.charAt(0).toUpperCase()}
+            <UserAvatar user={reel.author} size={40} />
           </span>
         </button>
         <button
@@ -82,7 +82,7 @@ const ReelInfo = ({ reel, following, followBusy, onToggleFollow }) => {
           aria-hidden="true"
           className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-fuchsia-500 to-amber-400"
         >
-          <FiMusic size={11} className="text-white" />
+          <PiMusicNotesSimple size={12} className="text-white" />
         </span>
         <div className="min-w-0 overflow-hidden">
           {animateAudio ? (

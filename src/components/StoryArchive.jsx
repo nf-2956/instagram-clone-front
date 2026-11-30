@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { FiArchive, FiArrowLeft, FiImage, FiTrash2 } from 'react-icons/fi';
+import { PiArchive, PiArrowLeft, PiTrash } from 'react-icons/pi';
 import { api } from '../api/client';
 import ArchivedStoryImage from './ArchivedStoryImage';
 
@@ -47,20 +47,20 @@ export default function StoryArchive() {
 
   return (
     <>
-      <button type="button" className="btn btn-sm btn-outline" onClick={open}>
-        <FiArchive aria-hidden="true" /> Arxivni ko‘rish
+      <button type="button" className="btn btn-sm btn-ghost gap-2 border border-base-300" onClick={open}>
+        <PiArchive size={18} aria-hidden="true" /> Arxiv
       </button>
       <dialog ref={dialog} className="story-archive" aria-labelledby="archive-title" onClose={() => select(null)}>
         <div className="profile-photo-header">
-          <h2 id="archive-title">Storylar arxivi</h2>
+          <h2 id="archive-title">Istoriyalar arxivi</h2>
           <form method="dialog"><button type="submit">Yopish</button></form>
         </div>
         {error && <p className="error" role="alert">{error}</p>}
         {!stories && !error && <p role="status">Yuklanmoqda…</p>}
-        {stories?.length === 0 && <p>Hozircha arxivda story yo‘q.</p>}
+        {stories?.length === 0 && <p>Hozircha arxivda istoriya yo‘q.</p>}
         {selected ? (
           <figure className="archive-preview">
-            <button type="button" onClick={() => select(null)}><FiArrowLeft aria-hidden="true" /> Arxivga qaytish</button>
+            <button type="button" onClick={() => select(null)}><PiArrowLeft aria-hidden="true" /> Arxivga qaytish</button>
             <ArchivedStoryImage key={selected} id={selected} />
             {confirming ? (
               <div className="mt-3 flex items-center gap-2">
@@ -72,7 +72,7 @@ export default function StoryArchive() {
               </div>
             ) : (
               <button type="button" className="btn btn-sm btn-ghost mt-3 text-error" onClick={() => setConfirming(true)}>
-                <FiTrash2 aria-hidden="true" /> Arxivdan o‘chirish
+                <PiTrash aria-hidden="true" /> Arxivdan o‘chirish
               </button>
             )}
           </figure>
@@ -81,7 +81,7 @@ export default function StoryArchive() {
             {stories?.map((story) => (
               <li key={story._id}>
                 <button type="button" onClick={() => select(story._id)}>
-                  <FiImage className="mx-auto my-2 text-xl" aria-hidden="true" />
+                  <span className="archive-thumb"><ArchivedStoryImage id={story._id} cover /></span>
                   <time dateTime={story.createdAt}>{dateFormat.format(new Date(story.createdAt))}</time>
                 </button>
               </li>

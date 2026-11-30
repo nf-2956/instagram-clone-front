@@ -1,8 +1,8 @@
-import { FiCamera, FiPlus } from 'react-icons/fi';
+import { PiCamera, PiPlusBold } from 'react-icons/pi';
 
 const TABS = [
   { id: 'reels', label: 'Reels' },
-  { id: 'friends', label: 'Friends' },
+  { id: 'friends', label: 'Do‘stlar' },
 ];
 
 const ReelsTopBar = ({ activeTab, onTabChange, onCreate }) => (
@@ -13,7 +13,7 @@ const ReelsTopBar = ({ activeTab, onTabChange, onCreate }) => (
       onClick={onCreate}
       className="pointer-events-auto rounded-full p-2 text-white transition hover:bg-white/10 active:scale-90"
     >
-      <FiCamera size={22} />
+      <PiCamera size={22} />
     </button>
 
     <nav className="pointer-events-auto flex items-center gap-7" aria-label="Reels bo‘limlari">
@@ -32,7 +32,7 @@ const ReelsTopBar = ({ activeTab, onTabChange, onCreate }) => (
           {label}
           <span
             aria-hidden="true"
-            className={`absolute inset-x-0 -bottom-0.5 h-[3px] rounded-full bg-white transition-opacity ${
+            className={`absolute inset-x-0 -bottom-0.5 h-[3px] rounded-full bg-primary transition-opacity ${
               activeTab === id ? 'opacity-100' : 'opacity-0'
             }`}
           />
@@ -46,7 +46,7 @@ const ReelsTopBar = ({ activeTab, onTabChange, onCreate }) => (
       onClick={onCreate}
       className="pointer-events-auto rounded-full p-2 text-white transition hover:bg-white/10 active:scale-90"
     >
-      <FiPlus size={22} />
+      <PiPlusBold size={22} />
     </button>
   </header>
 );

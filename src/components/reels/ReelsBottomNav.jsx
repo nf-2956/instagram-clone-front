@@ -1,12 +1,12 @@
 import { NavLink } from 'react-router-dom';
-import { FiHome, FiSearch, FiSend, FiUser, FiVideo } from 'react-icons/fi';
+import { PiChatCircle, PiHouse, PiMagnifyingGlass, PiPlayCircleFill, PiUser } from 'react-icons/pi';
 
 const items = [
-  { label: 'Home', to: '/', icon: FiHome },
-  { label: 'Reels', to: '/reels', icon: FiVideo },
-  { label: 'Direct', to: '/chat', icon: FiSend },
-  { label: 'Search', to: '/search', icon: FiSearch },
-  { label: 'Profile', to: '/profile', icon: FiUser },
+  { label: 'Bosh sahifa', to: '/', icon: PiHouse },
+  { label: 'Reels', to: '/reels', icon: PiPlayCircleFill },
+  { label: 'Chat', to: '/chat', icon: PiChatCircle },
+  { label: 'Qidiruv', to: '/search', icon: PiMagnifyingGlass },
+  { label: 'Profil', to: '/profile', icon: PiUser },
 ];
 
 const ReelsBottomNav = () => (
@@ -26,7 +26,7 @@ const ReelsBottomNav = () => (
           }`
         }
       >
-        {({ isActive }) => <Icon size={23} strokeWidth={isActive ? 2.4 : 1.8} />}
+        {({ isActive }) => <Icon size={24} className={isActive ? 'text-primary' : ''} />}
       </NavLink>
     ))}
   </nav>

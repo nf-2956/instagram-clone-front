@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FiAlertCircle, FiArrowRight, FiLock, FiMail, FiLogIn } from 'react-icons/fi';
+import { PiArrowRightBold, PiEnvelopeSimple, PiLockSimple, PiWarningCircle } from 'react-icons/pi';
 import { useDispatch } from 'react-redux';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -39,20 +39,15 @@ const Login = () => {
 
   return (
     <div>
-      <div className="mb-8 flex items-center gap-3">
-        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-ig-purple via-ig-red to-ig-orange text-white">
-          <FiLogIn size={22} />
-        </span>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Xush kelibsiz</h1>
-          <p className="text-sm text-base-content/70">Davom etish uchun kiring.</p>
-        </div>
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold tracking-tight">Xush kelibsiz</h1>
+        <p className="mt-1 text-sm text-base-content/70">Davom etish uchun hisobingizga kiring.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <AuthField
           id="email"
-          icon={FiMail}
+          icon={PiEnvelopeSimple}
           label="Email"
           type="email"
           name="email"
@@ -64,7 +59,7 @@ const Login = () => {
         />
         <AuthField
           id="password"
-          icon={FiLock}
+          icon={PiLockSimple}
           label="Parol"
           type={showPassword ? 'text' : 'password'}
           name="password"
@@ -76,8 +71,8 @@ const Login = () => {
         />
 
         {error && (
-          <p role="alert" className="flex items-start gap-2 rounded-lg bg-error/10 px-3 py-2.5 text-sm text-error">
-            <FiAlertCircle className="mt-0.5 shrink-0" size={16} />
+          <p role="alert" className="flex items-start gap-2 rounded-2xl bg-error/10 px-4 py-3 text-sm text-error">
+            <PiWarningCircle className="mt-0.5 shrink-0" size={16} />
             {error}
           </p>
         )}
@@ -85,18 +80,18 @@ const Login = () => {
         <button
           type="submit"
           disabled={loading}
-          className="btn mt-2 w-full border-0 bg-gradient-to-r from-ig-purple to-ig-red text-white hover:opacity-90"
+          className="btn btn-primary mt-2 h-12 w-full text-base"
         >
           {loading && <span className="loading loading-spinner loading-sm" />}
           Kirish
-          {!loading && <FiArrowRight size={18} />}
+          {!loading && <PiArrowRightBold size={18} />}
         </button>
       </form>
 
       <div className="divider my-6 text-xs text-base-content/50">yoki</div>
       <p className="text-center text-sm text-base-content/70">
         Hisobingiz yo'qmi?{' '}
-        <Link to="/register" className="link link-primary font-semibold no-underline hover:underline">
+        <Link to="/register" className="font-semibold text-accent underline-offset-4 hover:underline">
           Ro'yxatdan o'ting
         </Link>
       </p>
